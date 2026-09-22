@@ -199,7 +199,7 @@ inspect JavaScript loop syntax, comments, or prose that merely mentions a shell 
 
 ### `inhuman/no-single-use-local-function`
 
-Forbids local functions with one return expression that are called once.
+Forbids non-exported local functions that are referenced once.
 Names matching `settings.inhuman.predicateNamePattern` are exempt.
 The rule-level `predicateNamePattern` option overrides the shared setting.
 
