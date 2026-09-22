@@ -3,13 +3,19 @@
 
 	format: {
 		name: "Format JavaScript and TypeScript",
-		match: ["oxlint/**/*.js", "scripts/**/*.mjs", "examples/**/*.{ts,js}", "dprint.json"],
+		match: [
+			"oxlint/**/*.js",
+			"scripts/**/*.mjs",
+			"tests/**/*.mjs",
+			"examples/**/*.{ts,js}",
+			"dprint.json",
+		],
 		run: "pnpm format",
 	},
 
 	oxlint: {
 		name: "Lint shipped plugin source and dev scripts",
-		match: ["oxlint/**/*.js", "scripts/**/*.mjs", ".oxlintrc.json"],
+		match: ["oxlint/**/*.js", "scripts/**/*.mjs", "tests/**/*.mjs", ".oxlintrc.json"],
 		run: {
 			label: "Oxlint",
 			cmd: "pnpm lint:oxlint:fix",
@@ -43,6 +49,7 @@
 		match: [
 			"oxlint/**/*.js",
 			"scripts/test-fixtures.mjs",
+			"tests/**/*.mjs",
 			"examples/**/*.{ts,js}",
 			".oxlintrc.json",
 		],

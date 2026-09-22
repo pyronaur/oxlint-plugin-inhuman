@@ -10,7 +10,7 @@
 	},
 	"overrides": [
 		{
-			"files": ["oxlint/**/*.js", "scripts/**/*.mjs"],
+			"files": ["oxlint/**/*.js", "scripts/**/*.mjs", "tests/**/*.mjs"],
 			"rules": {
 				"typescript/consistent-type-imports": [
 					"error",

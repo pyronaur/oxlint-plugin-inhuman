@@ -1,72 +1,29 @@
 import { isFunctionExpression } from "./ast.js";
 
 const NO_SINGLE_USE_LOCAL_FUNCTION_MESSAGE =
-	"This local function has one return expression and is called once. Inline it at the call site or make the abstraction carry real behavior.";
+	"This local function is referenced once. Inline it at its use site or remove the unnecessary definition.";
 
 const DEFAULT_SINGLE_USE_LOCAL_FUNCTION_OPTIONS = {
 	predicateNamePattern: "^(is|has|can|should|must|needs|will)[A-Z_]",
 };
 
-function exportedVariableNames(declaration) {
-	const names = [];
-
-	for (const declarator of declaration.declarations ?? []) {
-		if (declarator.id?.type === "Identifier") {
-			names.push(declarator.id.name);
-		}
-	}
-
-	return names;
-}
-
-function exportedNamesFromSpecifiers(node) {
-	const names = [];
-
+function collectExportReferences(node, references) {
 	for (const specifier of node.specifiers ?? []) {
 		if (specifier.local?.type === "Identifier") {
-			names.push(specifier.local.name);
+			references.add(specifier.local);
 		}
 	}
-
-	return names;
 }
 
-function collectExportedName(node, exportedNames) {
-	if (node.declaration?.type === "FunctionDeclaration" && node.declaration.id != null) {
-		exportedNames.add(node.declaration.id.name);
+function collectDefaultExportReference(node, references) {
+	if (node.declaration?.type !== "Identifier") {
 		return;
 	}
 
-	if (node.declaration?.type === "VariableDeclaration") {
-		for (const name of exportedVariableNames(node.declaration)) {
-			exportedNames.add(name);
-		}
-		return;
-	}
-
-	for (const name of exportedNamesFromSpecifiers(node)) {
-		exportedNames.add(name);
-	}
+	references.add(node.declaration);
 }
 
-function singleReturnExpression(node) {
-	if (node.body != null && node.body.type !== "BlockStatement") {
-		return node.body;
-	}
-
-	if (node.body?.type !== "BlockStatement" || node.body.body.length !== 1) {
-		return null;
-	}
-
-	const statement = node.body.body[0];
-	if (statement.type !== "ReturnStatement") {
-		return null;
-	}
-
-	return statement.argument;
-}
-
-function isDirectCallReference(reference, functionName) {
+function wasPreviouslySupportedDirectCall(reference) {
 	const identifier = reference.identifier;
 	const parent = identifier.parent;
 
@@ -74,18 +31,12 @@ function isDirectCallReference(reference, functionName) {
 		parent?.type === "CallExpression"
 		&& parent.callee === identifier
 		&& parent.arguments.length > 0
-		&& identifier.name === functionName
 	);
 }
 
-function singleDirectCall(variable) {
+function singleReadReference(variable) {
 	const readReferences = variable.references.filter((reference) => reference.isRead());
-
-	if (readReferences.length !== 1) {
-		return null;
-	}
-
-	return readReferences[0];
+	return readReferences.length === 1 ? readReferences[0] : null;
 }
 
 function shouldIgnoreFunctionName(name, predicateNamePattern) {
@@ -108,12 +59,9 @@ function maybeCandidate(input) {
 		return null;
 	}
 
-	if (singleReturnExpression(input.bindingNode) == null) {
-		return null;
-	}
-
 	return {
 		bindingNode: input.bindingNode,
+		functionNode: input.functionNode,
 		id: input.id,
 		name: input.name,
 	};
@@ -124,12 +72,9 @@ function variableCandidate(options, node) {
 		return null;
 	}
 
-	if (singleReturnExpression(node.init) == null) {
-		return null;
-	}
-
 	return maybeCandidate({
 		bindingNode: node,
+		functionNode: node.init,
 		id: node.id,
 		name: node.id.name,
 		options,
@@ -142,13 +87,71 @@ function declaredVariable(context, candidate) {
 		.find((declared) => declared.name === candidate.name);
 }
 
-function reportCandidate(context, candidate) {
+function directlyExported(candidate) {
+	const declaration = candidate.bindingNode.type === "VariableDeclarator"
+		? candidate.bindingNode.parent
+		: candidate.bindingNode;
+	const parent = declaration?.parent;
+	return parent?.type === "ExportNamedDeclaration"
+		|| parent?.type === "ExportDefaultDeclaration";
+}
+
+function exportedByReference(variable, exportReferences) {
+	return variable.references.some((reference) => exportReferences.has(reference.identifier));
+}
+
+function isExported(candidate, variable, exportReferences) {
+	return directlyExported(candidate) || exportedByReference(variable, exportReferences);
+}
+
+function isDeclarationWrite(candidate, reference) {
+	return candidate.bindingNode.type === "VariableDeclarator"
+		&& reference.identifier === candidate.id;
+}
+
+function isReassigned(candidate, variable) {
+	return variable.references.some((reference) =>
+		reference.isWrite() && !isDeclarationWrite(candidate, reference)
+	);
+}
+
+function resolveVariable(scope, name) {
+	let current = scope;
+	while (current != null) {
+		const variable = current.set?.get(name);
+		if (variable != null) {
+			return variable;
+		}
+		current = current.upper;
+	}
+	return null;
+}
+
+function preservesCapturedBindings(context, candidate, useReference) {
+	const functionScope = context.sourceCode.getScope(candidate.functionNode);
+	return functionScope.through.every((reference) =>
+		resolveVariable(useReference.from, reference.identifier.name) === reference.resolved
+	);
+}
+
+function canMoveToUse(context, candidate, reference) {
+	return wasPreviouslySupportedDirectCall(reference)
+		|| preservesCapturedBindings(context, candidate, reference);
+}
+
+function reportCandidate(context, candidate, exportReferences) {
 	const variable = declaredVariable(context, candidate);
-	const reference = variable == null ? null : singleDirectCall(variable);
-	if (reference == null || !isDirectCallReference(reference, candidate.name)) {
+	if (variable == null || isExported(candidate, variable, exportReferences)) {
 		return;
 	}
-
+	const reference = singleReadReference(variable);
+	if (
+		reference == null
+		|| isReassigned(candidate, variable)
+		|| !canMoveToUse(context, candidate, reference)
+	) {
+		return;
+	}
 	context.report({
 		node: candidate.id,
 		messageId: "noSingleUseLocalFunction",
@@ -159,7 +162,7 @@ export const noSingleUseLocalFunctionRule = {
 	meta: {
 		type: "suggestion",
 		docs: {
-			description: "Disallow local single-expression functions that are called once.",
+			description: "Disallow local functions that are referenced once.",
 			recommended: false,
 		},
 		schema: [
@@ -178,7 +181,7 @@ export const noSingleUseLocalFunctionRule = {
 	create(context) {
 		const options = getSingleUseLocalFunctionOptions(context);
 		const candidates = [];
-		const exportedNames = new Set();
+		const exportReferences = new Set();
 
 		return {
 			FunctionDeclaration(node) {
@@ -188,6 +191,7 @@ export const noSingleUseLocalFunctionRule = {
 
 				const candidate = maybeCandidate({
 					bindingNode: node,
+					functionNode: node,
 					id: node.id,
 					name: node.id.name,
 					options,
@@ -205,14 +209,16 @@ export const noSingleUseLocalFunctionRule = {
 			},
 
 			ExportNamedDeclaration(node) {
-				collectExportedName(node, exportedNames);
+				collectExportReferences(node, exportReferences);
+			},
+
+			ExportDefaultDeclaration(node) {
+				collectDefaultExportReference(node, exportReferences);
 			},
 
 			"Program:exit"() {
 				for (const candidate of candidates) {
-					if (!exportedNames.has(candidate.name)) {
-						reportCandidate(context, candidate);
-					}
+					reportCandidate(context, candidate, exportReferences);
 				}
 			},
 		};

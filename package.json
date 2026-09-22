@@ -33,12 +33,13 @@
 		"lint-dry": "pnpm format:check && pnpm lint:oxlint && pnpm jscpd && pnpm jscpd:examples && pnpm knip",
 		"format": "dprint fmt",
 		"format:check": "dprint check",
-		"lint:oxlint": "oxlint --type-aware oxlint scripts",
-		"lint:oxlint:fix": "oxlint --fix --type-aware oxlint scripts",
+		"lint:oxlint": "oxlint --type-aware oxlint scripts tests",
+		"lint:oxlint:fix": "oxlint --fix --type-aware oxlint scripts tests",
 		"jscpd": "jscpd --config .jscpd.json",
 		"jscpd:examples": "jscpd --config .jscpd.tests.json",
 		"knip": "knip --production",
-		"test": "node scripts/test-fixtures.mjs"
+		"test": "pnpm test:unit && node scripts/test-fixtures.mjs",
+		"test:unit": "node --test tests/*.test.mjs"
 	},
 	"dependencies": {
 		"oxlint-plugin-no-branching": "^0.1.2"

@@ -11,7 +11,11 @@ function keepsName(name) {
 }
 
 export function greet(name) {
-	return `${normalizeName(name)}:${normalizeName(name)}:${
+	return `${decorateName(name)}:${normalizeName(name)}:${normalizeName(name)}:${
 		hasName(name) && keepsName(name) ? "yes" : "no"
 	}`;
+}
+
+export default function decorateName(name) {
+	return `[${name}]`;
 }

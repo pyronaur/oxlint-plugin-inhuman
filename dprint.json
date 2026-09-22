@@ -4,6 +4,7 @@
 	"includes": [
 		"oxlint/**/*.js",
 		"scripts/**/*.mjs",
+		"tests/**/*.mjs",
 		"examples/**/*.{ts,js}"
 	],
 	"excludes": [
