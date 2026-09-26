@@ -170,7 +170,24 @@ function isPassThroughWrapper(node, callExpression) {
 	return restArgMatches(args[args.length - 1], params.restName);
 }
 
+// A getter or setter can't be replaced by the call it makes: reading or writing the property is
+// what runs it.
+function isAccessor(node) {
+	const parent = node.parent;
+	const isAccessorOwner = parent?.type === "MethodDefinition" || parent?.type === "Property";
+	return isAccessorOwner && (parent.kind === "get" || parent.kind === "set");
+}
+
+// A type guard or assertion function adds narrowing the call it makes doesn't have.
+function isTypePredicate(node) {
+	return node.returnType?.typeAnnotation?.type === "TSTypePredicate";
+}
+
 function checkFunctionLike(context, node) {
+	if (isAccessor(node) || isTypePredicate(node)) {
+		return;
+	}
+
 	const statements = node.body?.type === "BlockStatement" ? node.body.body ?? [] : [];
 	const callExpression = getWrapperCallExpression(statements);
 	if (!callExpression || !isPassThroughWrapper(node, callExpression)) {
