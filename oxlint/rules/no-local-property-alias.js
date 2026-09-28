@@ -39,8 +39,20 @@ function allowedByName(name, options) {
 	return new RegExp(options.allowNamePattern, "u").test(name);
 }
 
+// A `let` assigned again after its declaration is a cursor that starts at the property, such as
+// an element walking up its parents, not an alias of it.
+function isReassigned(context, node) {
+	const [variable] = context.sourceCode.getDeclaredVariables(node);
+	return variable?.references.some((reference) =>
+		reference.isWrite() && reference.identifier.range[0] !== node.id.range[0]
+	) ?? false;
+}
+
 function checkDeclarator(context, options, node) {
 	if (node.id?.type !== "Identifier") {
+		return;
+	}
+	if (isReassigned(context, node)) {
 		return;
 	}
 

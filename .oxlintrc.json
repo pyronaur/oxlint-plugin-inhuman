@@ -113,7 +113,9 @@
 		{
 			"files": [
 				"examples/pass/no-local-property-alias.js",
-				"examples/fail/no-local-property-alias.js"
+				"examples/pass/property-cursor.ts",
+				"examples/fail/no-local-property-alias.js",
+				"examples/fail/property-alias-let.ts"
 			],
 			"rules": {
 				"inhuman/no-local-property-alias": "error"
