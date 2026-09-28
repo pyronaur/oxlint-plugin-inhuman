@@ -183,6 +183,22 @@ function isTypePredicate(node) {
 	return node.returnType?.typeAnnotation?.type === "TSTypePredicate";
 }
 
+// A method that calls a method of one of its object's #private fields is the object's own
+// interface: callers can't reach the field to make the call themselves. A call to the object's
+// own private method is still a pass-through.
+function isPrivateFieldCall(callExpression) {
+	const callee = unwrapExpression(callExpression.callee);
+	let target = callee?.type === "MemberExpression" ? unwrapExpression(callee.object) : null;
+	while (target?.type === "MemberExpression") {
+		const owner = unwrapExpression(target.object);
+		if (owner?.type === "ThisExpression" && target.property?.type === "PrivateIdentifier") {
+			return true;
+		}
+		target = owner;
+	}
+	return false;
+}
+
 function checkFunctionLike(context, node) {
 	if (isAccessor(node) || isTypePredicate(node)) {
 		return;
@@ -191,6 +207,9 @@ function checkFunctionLike(context, node) {
 	const statements = node.body?.type === "BlockStatement" ? node.body.body ?? [] : [];
 	const callExpression = getWrapperCallExpression(statements);
 	if (!callExpression || !isPassThroughWrapper(node, callExpression)) {
+		return;
+	}
+	if (isPrivateFieldCall(callExpression)) {
 		return;
 	}
 

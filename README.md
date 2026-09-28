@@ -100,6 +100,7 @@ project-relative suffix:
 Forbids empty wrapper functions that only pass through to a single call.
 Also forbids hiding the pass-through call behind a temporary variable and immediately returning it.
 Getters and setters, type guards (`value is T`) and assertion functions (`asserts value`) are exempt: none of them can be replaced by the call they make.
+So is a method that calls a method of one of its object's `#private` fields: callers can't reach the field to make the call themselves. A method that only calls its object's own private method is still a wrapper.
 
 ### `inhuman/no-local-property-alias`
 
