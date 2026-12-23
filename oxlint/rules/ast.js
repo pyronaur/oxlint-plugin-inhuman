@@ -100,11 +100,11 @@ export function getSourceCode(context) {
 	);
 }
 
-export function unwrapExpression(node) {
+export function unwrapExpression(node, unwrapAwait = true) {
 	let current = node;
 
 	while (current != null) {
-		if (current.type === "AwaitExpression") {
+		if (unwrapAwait && current.type === "AwaitExpression") {
 			current = current.argument;
 			continue;
 		}

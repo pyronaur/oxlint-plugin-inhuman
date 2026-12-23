@@ -9,6 +9,7 @@ import noBranchingPlugin from "oxlint-plugin-no-branching";
 import { exportCodeLastRule } from "./rules/export-code-last.js";
 import { maxFunctionSizeRule } from "./rules/max-function-size.js";
 import { noCaughtTypeboxValidationRule } from "./rules/no-caught-typebox-validation.js";
+import { noConditionalValuePassthroughRule } from "./rules/no-conditional-value-passthrough.js";
 import { noEmptyWrappersRule } from "./rules/no-empty-wrappers.js";
 import { noLiteralBooleanCheckRule } from "./rules/no-literal-boolean-check.js";
 import { noManualValidationRule } from "./rules/no-manual-validation.js";
@@ -30,6 +31,7 @@ export default {
 		"no-swallowed-catch": noSwallowedCatchRule,
 		"export-code-last": exportCodeLastRule,
 		"no-caught-typebox-validation": noCaughtTypeboxValidationRule,
+		"no-conditional-value-passthrough": noConditionalValuePassthroughRule,
 		"no-empty-wrappers": noEmptyWrappersRule,
 		"no-redundant-vars": noRedundantVarsRule,
 		"no-manual-validation": noManualValidationRule,

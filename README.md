@@ -23,6 +23,7 @@ Oxlint requires enabling JS plugin rules explicitly under `rules`.
     "inhuman/no-swallowed-catch": "error",
     "inhuman/export-code-last": "error",
     "inhuman/no-caught-typebox-validation": "error",
+    "inhuman/no-conditional-value-passthrough": "error",
     "inhuman/no-empty-wrappers": "error",
     "inhuman/no-redundant-vars": "error",
     "inhuman/no-manual-validation": "error",
@@ -94,6 +95,36 @@ project-relative suffix:
   }
 }
 ```
+
+### `inhuman/no-conditional-value-passthrough`
+
+Flags branches that return the value established by a comparison or assign it back to the
+tested variable. Checks ternaries, logical choices, simple `if` guards and single-statement `switch` cases.
+The matching branch can repeat the literal or use the tested reference directly.
+
+```ts
+entry.portrait === undefined ? undefined : portraits[entry.portrait]?.portrait_file
+fruit !== "banana" ? transform(fruit) : "banana"
+if (price === null) return price
+if (x === "foo") x = "foo"
+```
+
+The rule recognizes strict comparisons in either order, negation, `typeof` checks for
+`undefined`, `Object.is`, single-value membership checks, and simple local constants and
+predicates. A bare return or implicit fallthrough can pass through `undefined` when the other
+branch returns a value. A guard that only skips a side effect is allowed.
+
+Zero guards are allowed when the other branch divides by the tested value, uses it as a
+remainder divisor, or passes it to `Math.log`, `Math.log2` or `Math.log10` in an arithmetic
+expression. For example, `x === 0 ? 0 : x * Math.log(x)` avoids `NaN` at zero.
+
+The rule uses syntax and local bindings. It skips shared switch cases and assignments to
+properties that could invoke setters. External getters, mutations and arbitrary functions
+can still obscure the result.
+
+For `null` and `undefined`, check whether the domain permits missing data. For other literals,
+decide why that value needs special treatment. The rule has no autofix because the right
+behavior depends on the domain. Loose comparisons are excluded because they can coerce values.
 
 ### `inhuman/no-empty-wrappers`
 
