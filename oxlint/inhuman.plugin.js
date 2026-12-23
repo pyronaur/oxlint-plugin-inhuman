@@ -11,9 +11,9 @@ import { maxFunctionSizeRule } from "./rules/max-function-size.js";
 import { noCaughtTypeboxValidationRule } from "./rules/no-caught-typebox-validation.js";
 import { noEmptyWrappersRule } from "./rules/no-empty-wrappers.js";
 import { noLiteralBooleanCheckRule } from "./rules/no-literal-boolean-check.js";
-import { noLocalPropertyAliasRule } from "./rules/no-local-property-alias.js";
 import { noManualValidationRule } from "./rules/no-manual-validation.js";
 import { noNonvalidatingDecodeRule } from "./rules/no-nonvalidating-decode.js";
+import { noRedundantVarsRule } from "./rules/no-redundant-vars.js";
 import { noShellPollingLoopsRule } from "./rules/no-shell-polling-loops.js";
 import { noSingleUseLocalFunctionRule } from "./rules/no-single-use-local-function.js";
 import { noSwallowedCatchRule } from "./rules/no-swallowed-catch.js";
@@ -31,7 +31,7 @@ export default {
 		"export-code-last": exportCodeLastRule,
 		"no-caught-typebox-validation": noCaughtTypeboxValidationRule,
 		"no-empty-wrappers": noEmptyWrappersRule,
-		"no-local-property-alias": noLocalPropertyAliasRule,
+		"no-redundant-vars": noRedundantVarsRule,
 		"no-manual-validation": noManualValidationRule,
 		"no-nonvalidating-decode": noNonvalidatingDecodeRule,
 		"no-literal-boolean-check": noLiteralBooleanCheckRule,

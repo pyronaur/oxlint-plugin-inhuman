@@ -1,7 +1,7 @@
 import { Linter } from "eslint";
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { noLocalPropertyAliasRule } from "../oxlint/rules/no-local-property-alias.js";
+import { noRedundantVarsRule } from "../oxlint/rules/no-redundant-vars.js";
 
 const wrapped = [
 	"const searchId = response.id ?? null",
@@ -52,11 +52,11 @@ const valid = [
 
 function check(source, expected, options = {}) {
 	const messages = new Linter().verify(source, {
-		plugins: { local: { rules: { alias: noLocalPropertyAliasRule } } },
+		plugins: { local: { rules: { alias: noRedundantVarsRule } } },
 		rules: { "local/alias": ["error", options] },
 	});
 	assert.deepEqual(messages.map(message => message.messageId),
-		Array(expected).fill("noLocalPropertyAlias"), source);
+		Array(expected).fill("noRedundantVar"), source);
 }
 
 it("checks each property alias including repeated writes", () => {

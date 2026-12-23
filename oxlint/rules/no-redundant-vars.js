@@ -1,6 +1,6 @@
 import { getStaticPropertyName, resolveVariable, unwrapExpression } from "./ast.js";
 
-const NO_LOCAL_PROPERTY_ALIAS_MESSAGE =
+const NO_REDUNDANT_VAR_MESSAGE =
 	"Do not alias a property to a local name unless the name communicates snapshot/boundary intent.";
 
 const DEFAULT_OPTIONS = {
@@ -179,7 +179,7 @@ function allowedByName(name, options) {
 	return new RegExp(options.allowNamePattern, "u").test(name);
 }
 
-export const noLocalPropertyAliasRule = {
+export const noRedundantVarsRule = {
 	meta: {
 		type: "suggestion",
 		docs: {
@@ -197,7 +197,7 @@ export const noLocalPropertyAliasRule = {
 			},
 		],
 		messages: {
-			noLocalPropertyAlias: NO_LOCAL_PROPERTY_ALIAS_MESSAGE,
+			noRedundantVar: NO_REDUNDANT_VAR_MESSAGE,
 		},
 	},
 	create(context) {
@@ -209,7 +209,7 @@ export const noLocalPropertyAliasRule = {
 				return;
 			}
 			reported.add(target);
-			context.report({ node: target, messageId: "noLocalPropertyAlias" });
+			context.report({ node: target, messageId: "noRedundantVar" });
 		}
 
 		function check(pattern, value) {

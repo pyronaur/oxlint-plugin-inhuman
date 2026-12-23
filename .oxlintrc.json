@@ -46,7 +46,7 @@
 				"inhuman/no-swallowed-catch": "error",
 				"inhuman/export-code-last": "error",
 				"inhuman/no-empty-wrappers": "error",
-				"inhuman/no-local-property-alias": "error",
+				"inhuman/no-redundant-vars": "error",
 				"inhuman/no-switch": "error",
 				"inhuman/no-else": "error",
 				"oxc/no-barrel-file": "error",
@@ -112,13 +112,13 @@
 		},
 		{
 			"files": [
-				"examples/pass/no-local-property-alias.js",
+				"examples/pass/no-redundant-vars.js",
 				"examples/pass/property-cursor.ts",
-				"examples/fail/no-local-property-alias.js",
+				"examples/fail/no-redundant-vars.js",
 				"examples/fail/property-alias-let.ts"
 			],
 			"rules": {
-				"inhuman/no-local-property-alias": "error"
+				"inhuman/no-redundant-vars": "error"
 			}
 		},
 		{

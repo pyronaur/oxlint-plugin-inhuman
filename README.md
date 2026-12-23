@@ -24,7 +24,7 @@ Oxlint requires enabling JS plugin rules explicitly under `rules`.
     "inhuman/export-code-last": "error",
     "inhuman/no-caught-typebox-validation": "error",
     "inhuman/no-empty-wrappers": "error",
-    "inhuman/no-local-property-alias": "error",
+    "inhuman/no-redundant-vars": "error",
     "inhuman/no-manual-validation": "error",
     "inhuman/no-nonvalidating-decode": "error",
     "inhuman/no-literal-boolean-check": "error",
@@ -102,7 +102,7 @@ Also forbids hiding the pass-through call behind a temporary variable and immedi
 Getters and setters, type guards (`value is T`) and assertion functions (`asserts value`) are exempt: none of them can be replaced by the call they make.
 So is a method that calls a method of one of its object's `#private` fields: callers can't reach the field to make the call themselves. A method that only calls its object's own private method is still a wrapper.
 
-### `inhuman/no-local-property-alias`
+### `inhuman/no-redundant-vars`
 
 Forbids local aliases for property reads like `const fooBar = Foo.bar`.
 Also checks chained assignments, default values, renamed object destructuring (including parameters and loops), private fields and reads from inline array literals.
@@ -121,7 +121,7 @@ Optional config:
 ```json
 {
   "rules": {
-    "inhuman/no-local-property-alias": [
+    "inhuman/no-redundant-vars": [
       "error",
       {
         "allow-expression-wrapping": true,
