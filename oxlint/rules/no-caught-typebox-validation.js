@@ -69,8 +69,7 @@ export const noCaughtTypeboxValidationRule = {
 		},
 	},
 	create(context) {
-		const allowedFiles = context.options?.[0]?.allowed_files ?? [];
-		if (isAllowedFile(context.filename, allowedFiles)) {
+		if (isAllowedFile(context.filename, context.options?.[0]?.allowed_files ?? [])) {
 			return {};
 		}
 

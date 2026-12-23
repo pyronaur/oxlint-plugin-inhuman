@@ -56,10 +56,10 @@ function arrayFlows(call, input) {
 		if (schema == null) {
 			return [];
 		}
-		const childPath = getTypeboxTypeCallName(call, input.state.bindings) === "Tuple"
+		const path = getTypeboxTypeCallName(call, input.state.bindings) === "Tuple"
 			? [...input.path, String(index)]
 			: input.path;
-		return refineFlows(schema, { ...input, path: childPath });
+		return refineFlows(schema, { ...input, path });
 	});
 }
 

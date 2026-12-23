@@ -335,8 +335,8 @@ export function isAllowedDefaultIdentifierExport(node, program, context) {
 	const name = node.declaration.name;
 	const declarationInfo = getTopLevelDeclarationInfo(program, name);
 	const scopeInfo = globalDefaultExportInfo(sourceCode?.scopeManager, name, node.declaration);
-	const isVariable = declarationInfo.hasVariable || scopeInfo?.isVariable === true;
-	const isFunctionOrClass = declarationInfo.hasFunctionOrClass
+	const hasVariable = declarationInfo.hasVariable || scopeInfo?.isVariable === true;
+	const hasFunctionOrClass = declarationInfo.hasFunctionOrClass
 		|| scopeInfo?.isFunctionOrClass === true;
 	const hasInternalUse = scopeInfo?.hasInternalUse
 		?? hasVariableUse({
@@ -347,5 +347,5 @@ export function isAllowedDefaultIdentifierExport(node, program, context) {
 			sourceCode,
 		});
 
-	return isVariable && !isFunctionOrClass && hasInternalUse;
+	return hasVariable && !hasFunctionOrClass && hasInternalUse;
 }

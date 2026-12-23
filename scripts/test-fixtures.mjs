@@ -16,13 +16,13 @@ function runOxlint(label, targetPath, expectZeroExit) {
 		stdio: "inherit",
 	});
 
-	const exitCode = result.status ?? 1;
-	if (expectZeroExit && exitCode !== 0) {
-		console.error(`Expected ${label} to pass, but oxlint exited with ${exitCode}.`);
-		process.exit(exitCode);
+	const status = result.status ?? 1;
+	if (expectZeroExit && status !== 0) {
+		console.error(`Expected ${label} to pass, but oxlint exited with ${status}.`);
+		process.exit(status);
 	}
 
-	if (!expectZeroExit && exitCode === 0) {
+	if (!expectZeroExit && status === 0) {
 		console.error(`Expected ${label} to fail, but oxlint exited with 0.`);
 		process.exit(1);
 	}

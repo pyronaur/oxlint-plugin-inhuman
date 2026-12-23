@@ -297,8 +297,7 @@ function unwrapPromiseType(annotation) {
 		return annotation;
 	}
 
-	const typeArguments = annotation.typeArguments ?? annotation.typeParameters;
-	return typeArguments?.params?.[0] ?? annotation;
+	return (annotation.typeArguments ?? annotation.typeParameters)?.params?.[0] ?? annotation;
 }
 
 function isManualValidation(node, visitorKeys) {

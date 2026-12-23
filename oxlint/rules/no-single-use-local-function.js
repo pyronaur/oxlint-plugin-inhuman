@@ -45,11 +45,11 @@ function shouldIgnoreFunctionName(name, predicateNamePattern) {
 
 function getSingleUseLocalFunctionOptions(context) {
 	const raw = context.options?.[0] ?? {};
-	const settings = context.settings?.inhuman ?? {};
+	const inhuman = context.settings?.inhuman ?? {};
 
 	return {
 		predicateNamePattern: raw.predicateNamePattern
-			?? settings.predicateNamePattern
+			?? inhuman.predicateNamePattern
 			?? DEFAULT_SINGLE_USE_LOCAL_FUNCTION_OPTIONS.predicateNamePattern,
 	};
 }
@@ -88,10 +88,10 @@ function declaredVariable(context, candidate) {
 }
 
 function directlyExported(candidate) {
-	const declaration = candidate.bindingNode.type === "VariableDeclarator"
-		? candidate.bindingNode.parent
-		: candidate.bindingNode;
-	const parent = declaration?.parent;
+	const { bindingNode } = candidate;
+	const parent = bindingNode.type === "VariableDeclarator"
+		? bindingNode.parent?.parent
+		: bindingNode.parent;
 	return parent?.type === "ExportNamedDeclaration"
 		|| parent?.type === "ExportDefaultDeclaration";
 }

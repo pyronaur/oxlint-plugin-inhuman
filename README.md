@@ -105,7 +105,10 @@ So is a method that calls a method of one of its object's `#private` fields: cal
 ### `inhuman/no-local-property-alias`
 
 Forbids local aliases for property reads like `const fooBar = Foo.bar`.
-A `let` assigned again after its declaration is a cursor that starts at the property (an element walking up its parents), not an alias, and is left alone.
+Also checks assignments, renamed object destructuring (including parameters and loops), and computed keys built from string literals or plain template literals.
+Repeated writes are checked. A cursor that advances through its own property, like `area = area.parentElement`, is allowed.
+By default, the rule checks logical expressions (`??`, `||`, `&&`), conditional branches and the final value of comma expressions.
+Set `allow-expression-wrapping` to `true` to allow aliases like `const searchId = response.id ?? null` while keeping direct reads and renamed destructuring checked.
 Names that communicate snapshot or boundary intent are allowed by `allow-name-pattern`.
 
 Options default:
@@ -119,6 +122,7 @@ Optional config:
     "inhuman/no-local-property-alias": [
       "error",
       {
+        "allow-expression-wrapping": true,
         "allow-name-pattern": "(Original|Snapshot|Initial|Cached|Bound)$"
       }
     ]

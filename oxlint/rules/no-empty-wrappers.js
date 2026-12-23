@@ -109,7 +109,7 @@ function getWrapperCallExpression(statements) {
 
 function getPassThroughParams(params) {
 	const names = [];
-	let restName = null;
+	let name = null;
 
 	for (const param of params ?? []) {
 		if (param.type === "Identifier") {
@@ -118,14 +118,14 @@ function getPassThroughParams(params) {
 		}
 
 		if (param.type === "RestElement" && param.argument?.type === "Identifier") {
-			restName = param.argument.name;
+			name = param.argument.name;
 			continue;
 		}
 
 		return null;
 	}
 
-	return { names, restName };
+	return { names, restName: name };
 }
 
 function argsMatchNames(args, names) {
@@ -157,17 +157,16 @@ function isPassThroughWrapper(node, callExpression) {
 		return false;
 	}
 
-	const args = callExpression.arguments ?? [];
 	const expectedLength = params.names.length + (params.restName == null ? 0 : 1);
-	if (args.length !== expectedLength) {
+	if (callExpression.arguments.length !== expectedLength) {
 		return false;
 	}
 
-	if (!argsMatchNames(args, params.names)) {
+	if (!argsMatchNames(callExpression.arguments, params.names)) {
 		return false;
 	}
 
-	return restArgMatches(args[args.length - 1], params.restName);
+	return restArgMatches(callExpression.arguments.at(-1), params.restName);
 }
 
 // A getter or setter can't be replaced by the call it makes: reading or writing the property is
@@ -204,8 +203,9 @@ function checkFunctionLike(context, node) {
 		return;
 	}
 
-	const statements = node.body?.type === "BlockStatement" ? node.body.body ?? [] : [];
-	const callExpression = getWrapperCallExpression(statements);
+	const callExpression = getWrapperCallExpression(
+		node.body?.type === "BlockStatement" ? node.body.body ?? [] : [],
+	);
 	if (!callExpression || !isPassThroughWrapper(node, callExpression)) {
 		return;
 	}

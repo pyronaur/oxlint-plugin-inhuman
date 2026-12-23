@@ -12,23 +12,71 @@ function getOptions(context) {
 	const raw = context.options?.[0] ?? {};
 
 	return {
+		allowWrapping: raw["allow-expression-wrapping"] ?? false,
 		allowNamePattern: raw["allow-name-pattern"] ?? DEFAULT_OPTIONS["allow-name-pattern"],
 	};
 }
 
-function staticMemberPropertyName(node) {
-	const expression = unwrapExpression(node);
-	if (expression?.type !== "MemberExpression") {
+function staticString(node) {
+	const value = unwrapExpression(node);
+	if (value.type === "Literal") {
+		return getStaticPropertyName(value);
+	}
+	if (value.type === "TemplateLiteral" && value.expressions.length === 0) {
+		return value.quasis[0].value.cooked;
+	}
+	if (value.type !== "BinaryExpression" || value.operator !== "+") {
 		return null;
 	}
+	const left = staticString(value.left);
+	const right = staticString(value.right);
+	return left == null || right == null ? null : left + right;
+}
 
-	if (expression.computed) {
-		return expression.property?.type === "Literal" && typeof expression.property.value === "string"
-			? expression.property.value
-			: null;
+function propertyName(node, key) {
+	return node.computed ? staticString(key) : getStaticPropertyName(key);
+}
+
+function isCursorStep(target, value) {
+	const read = unwrapExpression(value);
+	if (read?.type !== "MemberExpression") {
+		return false;
 	}
+	const object = unwrapExpression(read.object);
+	return object.type === "Identifier" && object.name === target.name;
+}
 
-	return getStaticPropertyName(expression.property);
+function advancesCursor(context, node) {
+	const [variable] = context.sourceCode.getDeclaredVariables(node);
+	return variable?.references.some(reference =>
+		reference.isWrite() && isCursorStep(node.id, reference.writeExpr)
+	);
+}
+
+function bindingTarget(value) {
+	return value.type === "AssignmentPattern" ? value.left : value;
+}
+
+function renamed(target, name) {
+	return name != null && name !== target.name;
+}
+
+function aliasesRead(target, value, options) {
+	const read = unwrapExpression(value);
+	if (read?.type === "MemberExpression") {
+		return renamed(target, propertyName(read, read.property));
+	}
+	if (!read || options.allowWrapping) {
+		return false;
+	}
+	const aliases = child => aliasesRead(target, child, options);
+	if (read.type === "LogicalExpression") {
+		return aliases(read.right) || aliases(read.left);
+	}
+	if (read.type === "ConditionalExpression") {
+		return aliases(read.consequent) || aliases(read.alternate);
+	}
+	return read.type === "SequenceExpression" && aliases(read.expressions.at(-1));
 }
 
 function allowedByName(name, options) {
@@ -37,38 +85,6 @@ function allowedByName(name, options) {
 	}
 
 	return new RegExp(options.allowNamePattern, "u").test(name);
-}
-
-// A `let` assigned again after its declaration is a cursor that starts at the property, such as
-// an element walking up its parents, not an alias of it.
-function isReassigned(context, node) {
-	const [variable] = context.sourceCode.getDeclaredVariables(node);
-	return variable?.references.some((reference) =>
-		reference.isWrite() && reference.identifier.range[0] !== node.id.range[0]
-	) ?? false;
-}
-
-function checkDeclarator(context, options, node) {
-	if (node.id?.type !== "Identifier") {
-		return;
-	}
-	if (isReassigned(context, node)) {
-		return;
-	}
-
-	const propertyName = staticMemberPropertyName(node.init);
-	if (propertyName == null || propertyName === node.id.name) {
-		return;
-	}
-
-	if (allowedByName(node.id.name, options)) {
-		return;
-	}
-
-	context.report({
-		node: node.id,
-		messageId: "noLocalPropertyAlias",
-	});
 }
 
 export const noLocalPropertyAliasRule = {
@@ -82,6 +98,7 @@ export const noLocalPropertyAliasRule = {
 			{
 				type: "object",
 				properties: {
+					"allow-expression-wrapping": { type: "boolean" },
 					"allow-name-pattern": { type: "string" },
 				},
 				additionalProperties: false,
@@ -94,9 +111,41 @@ export const noLocalPropertyAliasRule = {
 	create(context) {
 		const options = getOptions(context);
 
+		function report(target) {
+			if (allowedByName(target.name, options)) {
+				return;
+			}
+			context.report({ node: target, messageId: "noLocalPropertyAlias" });
+		}
+
 		return {
 			VariableDeclarator(node) {
-				checkDeclarator(context, options, node);
+				if (
+					node.id.type !== "Identifier" || !aliasesRead(node.id, node.init, options)
+					|| advancesCursor(context, node)
+				) {
+					return;
+				}
+				report(node.id);
+			},
+			AssignmentExpression(node) {
+				const target = unwrapExpression(node.left);
+				if (target.type !== "Identifier" || !["=", "??=", "||=", "&&="].includes(node.operator)) {
+					return;
+				}
+				if (!isCursorStep(target, node.right) && aliasesRead(target, node.right, options)) {
+					report(target);
+				}
+			},
+			Property(node) {
+				if (node.parent.type !== "ObjectPattern") {
+					return;
+				}
+				const target = bindingTarget(node.value);
+				const name = propertyName(node, node.key);
+				if (target.type === "Identifier" && renamed(target, name)) {
+					report(target);
+				}
 			},
 		};
 	},
