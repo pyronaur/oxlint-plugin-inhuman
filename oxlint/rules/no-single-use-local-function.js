@@ -1,4 +1,4 @@
-import { isFunctionExpression } from "./ast.js";
+import { isFunctionExpression, resolveVariable } from "./ast.js";
 
 const NO_SINGLE_USE_LOCAL_FUNCTION_MESSAGE =
 	"This local function is referenced once. Inline it at its use site or remove the unnecessary definition.";
@@ -113,18 +113,6 @@ function isReassigned(candidate, variable) {
 	return variable.references.some((reference) =>
 		reference.isWrite() && !isDeclarationWrite(candidate, reference)
 	);
-}
-
-function resolveVariable(scope, name) {
-	let current = scope;
-	while (current != null) {
-		const variable = current.set?.get(name);
-		if (variable != null) {
-			return variable;
-		}
-		current = current.upper;
-	}
-	return null;
 }
 
 function preservesCapturedBindings(context, candidate, useReference) {

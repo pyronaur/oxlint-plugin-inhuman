@@ -259,3 +259,15 @@ export function getTypeboxValueCallName(node, bindings) {
 
 	return getStaticPropertyName(callee.property);
 }
+
+export function resolveVariable(scope, name) {
+	let current = scope;
+	while (current != null) {
+		const variable = current.set?.get(name);
+		if (variable != null) {
+			return variable;
+		}
+		current = current.upper;
+	}
+	return null;
+}

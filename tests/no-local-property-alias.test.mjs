@@ -12,6 +12,17 @@ const wrapped = [
 ];
 
 const direct = [
+	"const { searchId = response.id } = options",
+	"function handle(searchId = response.id) {}",
+	"let id; const searchId = id = response.id",
+	"const [searchId] = [response.id]",
+	"const searchId = [response.id][0]",
+	"const searchId = response[`i${\"d\"}`]",
+	"const key = \"id\"; const searchId = response[key]",
+	"class Request { #id; read() { const searchId = this.#id } }",
+	"let searchId = response.id; searchId ??= searchId.anything",
+	"let searchId = response.id; searchId = searchId.anything",
+
 	"const { id: searchId } = response",
 	"const { data: { id: searchId } } = response",
 	"const { id: searchId = null } = response",
@@ -26,6 +37,11 @@ const direct = [
 ];
 
 const valid = [
+	"const id = response.ready && response.id",
+	"let area = element.parentElement; area = area?.parentElement ?? null",
+	"const key = \"id\"; function read(key) { const result = response[key] }",
+	"const key = other; const other = key; const result = response[key]",
+
 	"const { id, data: { name } } = response",
 	"const { id: originalId } = response",
 	"const id = response.id ?? null",
