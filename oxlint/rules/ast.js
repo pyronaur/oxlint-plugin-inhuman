@@ -2,10 +2,18 @@ function isFunctionLike(node) {
 	return node?.type === "FunctionDeclaration" || isFunctionExpression(node);
 }
 
-function walkChild(child, state, visit) {
-	const values = Array.isArray(child) ? child : [child];
-	for (const value of values) {
-		walkNode(value, state, visit);
+function forEachChild(node, visitorKeys, visit) {
+	const keys = visitorKeys[node.type];
+	if (!keys) {
+		return;
+	}
+	for (const key of keys) {
+		const child = node[key];
+		if (Array.isArray(child)) {
+			child.forEach(visit);
+			continue;
+		}
+		visit(child);
 	}
 }
 
@@ -19,9 +27,7 @@ function walkNode(node, state, visit) {
 	}
 
 	visit(node);
-	for (const key of state.visitorKeys[node.type] ?? []) {
-		walkChild(node[key], state, visit);
-	}
+	forEachChild(node, state.visitorKeys, child => walkNode(child, state, visit));
 }
 
 const TYPEBOX_MODULE = "typebox";
@@ -79,6 +85,15 @@ function isTypeObject(node, bindings) {
 	return object?.type === "Identifier"
 		&& bindings.typeNamespaces.has(object.name)
 		&& getStaticPropertyName(expression.property) === "Type";
+}
+
+// Keys compared within one expression share the same lexical scope.
+export function sameKey(left, right) {
+	if (left.type === "Identifier") {
+		return right.type === "Identifier" && left.name === right.name;
+	}
+	return left.type === "Literal" && !left.regex && right.type === "Literal"
+		&& left.value === right.value;
 }
 
 export function getStaticPropertyName(node) {
@@ -144,10 +159,7 @@ export function walkDescendants(node, visitorKeys, visit) {
 		}
 
 		visit(current);
-		for (const key of visitorKeys[current.type] ?? []) {
-			const child = current[key];
-			pending.push(...(Array.isArray(child) ? child : [child]));
-		}
+		forEachChild(current, visitorKeys, child => pending.push(child));
 	}
 }
 
@@ -218,7 +230,7 @@ export function createTypeboxBindings() {
 
 export function collectTypeboxImportBindings(node, bindings) {
 	if (node.source?.value === TYPEBOX_MODULE) {
-		for (const specifier of node.specifiers ?? []) {
+		for (const specifier of node.specifiers) {
 			collectTypeImport(specifier, bindings);
 		}
 		return;
@@ -228,7 +240,7 @@ export function collectTypeboxImportBindings(node, bindings) {
 		return;
 	}
 
-	for (const specifier of node.specifiers ?? []) {
+	for (const specifier of node.specifiers) {
 		collectValueImport(specifier, bindings);
 	}
 }

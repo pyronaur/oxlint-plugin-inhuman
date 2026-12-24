@@ -221,7 +221,7 @@ function variableDeclaratorIds(declarationNode, name) {
 		return [];
 	}
 
-	return (declarationNode.declarations ?? [])
+	return declarationNode.declarations
 		.filter((declarator) => declarator.id?.type === "Identifier" && declarator.id.name === name)
 		.map((declarator) => declarator.id);
 }
@@ -245,7 +245,7 @@ function getTopLevelDeclarationInfo(program, name) {
 	const variableIds = [];
 	let hasFunctionOrClass = false;
 
-	for (const node of program.body ?? []) {
+	for (const node of program.body) {
 		const declarationNode = declarationNodeForTopLevel(node);
 		variableIds.push(...variableDeclaratorIds(declarationNode, name));
 		if (isNamedFunctionOrClass(declarationNode, name)) {
@@ -293,7 +293,7 @@ function hasIdentifierUse(input) {
 }
 
 function hasInternalReference(variable, identifier) {
-	for (const reference of variable.references ?? []) {
+	for (const reference of variable.references) {
 		if (!isSameNodeLocation(reference.identifier, identifier)) {
 			return true;
 		}
@@ -308,7 +308,7 @@ function globalDefaultExportInfo(scopeManager, name, identifier) {
 		return null;
 	}
 
-	const defs = variable.defs ?? [];
+	const defs = variable.defs;
 	return {
 		hasInternalUse: hasInternalReference(variable, identifier),
 		isFunctionOrClass: defs.some((def) => def.type === "FunctionName" || def.type === "ClassName"),

@@ -10,9 +10,11 @@ import { exportCodeLastRule } from "./rules/export-code-last.js";
 import { maxFunctionSizeRule } from "./rules/max-function-size.js";
 import { noCaughtTypeboxValidationRule } from "./rules/no-caught-typebox-validation.js";
 import { noConditionalValuePassthroughRule } from "./rules/no-conditional-value-passthrough.js";
+import { noEmptyFallbackRule } from "./rules/no-empty-fallback.js";
 import { noEmptyWrappersRule } from "./rules/no-empty-wrappers.js";
 import { noLiteralBooleanCheckRule } from "./rules/no-literal-boolean-check.js";
 import { noManualValidationRule } from "./rules/no-manual-validation.js";
+import { noMapAppendCopyRule } from "./rules/no-map-append-copy.js";
 import { noNonvalidatingDecodeRule } from "./rules/no-nonvalidating-decode.js";
 import { noRedundantVarsRule } from "./rules/no-redundant-vars.js";
 import { noShellPollingLoopsRule } from "./rules/no-shell-polling-loops.js";
@@ -32,6 +34,8 @@ export default {
 		"export-code-last": exportCodeLastRule,
 		"no-caught-typebox-validation": noCaughtTypeboxValidationRule,
 		"no-conditional-value-passthrough": noConditionalValuePassthroughRule,
+		"no-empty-fallback": noEmptyFallbackRule,
+		"no-map-append-copy": noMapAppendCopyRule,
 		"no-empty-wrappers": noEmptyWrappersRule,
 		"no-redundant-vars": noRedundantVarsRule,
 		"no-manual-validation": noManualValidationRule,

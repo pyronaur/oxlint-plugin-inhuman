@@ -8,7 +8,7 @@ const DEFAULT_SINGLE_USE_LOCAL_FUNCTION_OPTIONS = {
 };
 
 function collectExportReferences(node, references) {
-	for (const specifier of node.specifiers ?? []) {
+	for (const specifier of node.specifiers) {
 		if (specifier.local?.type === "Identifier") {
 			references.add(specifier.local);
 		}
@@ -44,12 +44,11 @@ function shouldIgnoreFunctionName(name, predicateNamePattern) {
 }
 
 function getSingleUseLocalFunctionOptions(context) {
-	const raw = context.options?.[0] ?? {};
-	const inhuman = context.settings?.inhuman ?? {};
+	const [raw] = context.options;
 
 	return {
-		predicateNamePattern: raw.predicateNamePattern
-			?? inhuman.predicateNamePattern
+		predicateNamePattern: raw?.predicateNamePattern
+			?? context.settings?.inhuman?.predicateNamePattern
 			?? DEFAULT_SINGLE_USE_LOCAL_FUNCTION_OPTIONS.predicateNamePattern,
 	};
 }

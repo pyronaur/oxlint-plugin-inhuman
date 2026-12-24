@@ -97,14 +97,14 @@ function isUnknownInputType(annotation) {
 
 function getBroadInputNames(node) {
 	return new Set(
-		(node.params ?? [])
+		node.params
 			.filter((param) => param.type === "Identifier" && isBroadInputType(getTypeAnnotation(param)))
 			.map((param) => param.name),
 	);
 }
 
 function hasUnknownInput(node) {
-	return (node.params ?? []).some((param) => isUnknownInputType(getTypeAnnotation(param)));
+	return node.params.some((param) => isUnknownInputType(getTypeAnnotation(param)));
 }
 
 function nodeReferencesNames(node, names, visitorKeys) {
@@ -282,7 +282,7 @@ function returnsDifferentType(node) {
 	}
 
 	const returnType = unwrapPromiseType(node.returnType.typeAnnotation);
-	return (node.params ?? []).some((param) => {
+	return node.params.some((param) => {
 		const inputType = getTypeAnnotation(param);
 		return isBroadInputType(inputType) && inputType.type !== returnType.type;
 	});

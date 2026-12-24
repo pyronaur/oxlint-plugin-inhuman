@@ -60,7 +60,7 @@ function collectExportedType(declaration, state) {
 export function collectExport(node, state) {
 	collectExportedVariables(node.declaration, state);
 	collectExportedType(node.declaration, state);
-	for (const specifier of node.specifiers ?? []) {
+	for (const specifier of node.specifiers) {
 		const name = getStaticPropertyName(specifier.local);
 		if (name != null) {
 			state.exportedNames.add(name);

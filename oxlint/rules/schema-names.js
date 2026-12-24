@@ -53,12 +53,12 @@ function schemaExpressionSubject(node) {
 export function getSchemaNamespaceNames(program) {
 	const names = new Set();
 
-	for (const node of program.body ?? []) {
+	for (const node of program.body) {
 		if (node.type !== "ImportDeclaration") {
 			continue;
 		}
 
-		for (const specifier of node.specifiers ?? []) {
+		for (const specifier of node.specifiers) {
 			const name = schemaSpecifierName(node.source?.value, specifier);
 			if (name != null) {
 				names.add(name);

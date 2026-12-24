@@ -18,11 +18,11 @@ const DEFAULT_MAX_FUNCTION_SIZE_OPTIONS = {
 };
 
 function getMaxFunctionSizeOptions(context) {
-	const raw = context.options?.[0] ?? {};
+	const [raw] = context.options;
 
 	return {
-		maxLines: raw["max-lines"] ?? DEFAULT_MAX_FUNCTION_SIZE_OPTIONS["max-lines"],
-		scoped: raw.scoped ?? DEFAULT_MAX_FUNCTION_SIZE_OPTIONS.scoped,
+		maxLines: raw?.["max-lines"] ?? DEFAULT_MAX_FUNCTION_SIZE_OPTIONS["max-lines"],
+		scoped: raw?.scoped ?? DEFAULT_MAX_FUNCTION_SIZE_OPTIONS.scoped,
 	};
 }
 

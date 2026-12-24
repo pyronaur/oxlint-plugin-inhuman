@@ -46,6 +46,8 @@
 				"inhuman/no-swallowed-catch": "error",
 				"inhuman/export-code-last": "error",
 				"inhuman/no-conditional-value-passthrough": "error",
+				"inhuman/no-empty-fallback": "error",
+				"inhuman/no-map-append-copy": "error",
 				"inhuman/no-empty-wrappers": "error",
 				"inhuman/no-redundant-vars": "error",
 				"inhuman/no-switch": "error",
@@ -98,6 +100,8 @@
 				"inhuman/no-swallowed-catch": "error",
 				"inhuman/export-code-last": "error",
 				"inhuman/no-conditional-value-passthrough": "error",
+				"inhuman/no-empty-fallback": "error",
+				"inhuman/no-map-append-copy": "error",
 				"inhuman/no-empty-wrappers": "error",
 				"inhuman/no-switch": "error",
 				"inhuman/no-else": "error"

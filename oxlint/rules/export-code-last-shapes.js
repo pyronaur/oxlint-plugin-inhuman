@@ -81,7 +81,7 @@ function getLocalConstExportDeclarators(node) {
 		return null;
 	}
 
-	const declarations = declaration.declarations ?? [];
+	const declarations = declaration.declarations;
 	return declarations.length === 0 ? null : declarations;
 }
 
@@ -137,7 +137,7 @@ function isAliasLikeExpression(node) {
 
 export function getExportProgramInfo(program) {
 	return {
-		body: program.body ?? [],
+		body: program.body,
 		schemaNames: getSchemaNamespaceNames(program),
 	};
 }

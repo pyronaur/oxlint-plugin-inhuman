@@ -10,12 +10,12 @@ const DEFAULT_OPTIONS = {
 };
 
 function getOptions(context) {
-	const raw = context.options?.[0] ?? {};
+	const [raw] = context.options;
 
 	return {
 		sourceCode: context.sourceCode,
-		allowWrapping: raw["allow-expression-wrapping"] ?? false,
-		allowNamePattern: raw["allow-name-pattern"] ?? DEFAULT_OPTIONS["allow-name-pattern"],
+		allowWrapping: raw?.["allow-expression-wrapping"] ?? false,
+		allowNamePattern: raw?.["allow-name-pattern"] ?? DEFAULT_OPTIONS["allow-name-pattern"],
 	};
 }
 

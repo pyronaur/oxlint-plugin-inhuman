@@ -24,6 +24,8 @@ Oxlint requires enabling JS plugin rules explicitly under `rules`.
     "inhuman/export-code-last": "error",
     "inhuman/no-caught-typebox-validation": "error",
     "inhuman/no-conditional-value-passthrough": "error",
+    "inhuman/no-empty-fallback": "error",
+    "inhuman/no-map-append-copy": "error",
     "inhuman/no-empty-wrappers": "error",
     "inhuman/no-redundant-vars": "error",
     "inhuman/no-manual-validation": "error",
@@ -125,6 +127,68 @@ can still obscure the result.
 For `null` and `undefined`, check whether the domain permits missing data. For other literals,
 decide why that value needs special treatment. The rule has no autofix because the right
 behavior depends on the domain. Loose comparisons are excluded because they can coerce values.
+
+### `inhuman/no-empty-fallback`
+
+Flags object destructuring that substitutes an empty record or a record filled
+with `undefined` for a missing result. A missing match can carry information
+that individual fields cannot express.
+
+```ts
+// Flagged
+const { subjectId } = form.get(name) ?? {};
+const { stamp } = query.get() || { stamp: undefined };
+
+// Preserve the two possible outcomes
+function resolveSubject(name: string) {
+    const match = form.get(name);
+    if (!match) {
+        return { kind: "unmatched", name } as const;
+    }
+    return { kind: "matched", subjectId: match.subjectId } as const;
+}
+
+// Allowed when every field has a default
+const { active = false } = options ?? {};
+```
+
+If a record is guaranteed, express that in the producer's return type and
+implementation. If it is optional, decide what the missing case means before
+reading the fields. The rule has no autofix.
+
+The default `sources: "all"` covers declarations and assignments with `??`,
+`||` and simple equivalent conditionals. To focus on calls and computed
+accesses such as `rows[index]`, use the narrower setting below.
+
+```json
+{
+  "inhuman/no-empty-fallback": ["error", { "sources": "lookups" }]
+}
+```
+
+The check follows single-use local aliases and recognizes `Object.freeze({})`
+and `Object.create(null)`. It skips arrays, rest-only patterns, parameter
+defaults and arbitrary factory results. It cannot infer whether a lookup
+is guaranteed to succeed.
+
+### `inhuman/no-map-append-copy`
+
+Flags a loop that repeatedly rebuilds a private array for the same map key.
+A group of n items can require copying n × (n − 1) / 2 existing elements.
+
+```ts
+// Flagged inside a loop building a fresh local Map
+groups.set(key, [...(groups.get(key) ?? []), item]);
+
+// Where the runtime supports Map.getOrInsertComputed
+groups.getOrInsertComputed(key, () => []).push(item);
+```
+
+On older targets, push into the existing group or insert `[item]` on the first
+visit. For unique keys, store the array directly. The rule checks standalone
+writes to a fresh function-local `const` map with matching identifier or literal
+keys. Other uses before the loop finishes can expose snapshots, so the rule
+skips those maps. It does not change code automatically.
 
 ### `inhuman/no-empty-wrappers`
 

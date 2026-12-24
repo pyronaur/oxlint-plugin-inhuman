@@ -111,7 +111,7 @@ function getPassThroughParams(params) {
 	const names = [];
 	let name = null;
 
-	for (const param of params ?? []) {
+	for (const param of params) {
 		if (param.type === "Identifier") {
 			names.push(param.name);
 			continue;
@@ -204,7 +204,7 @@ function checkFunctionLike(context, node) {
 	}
 
 	const callExpression = getWrapperCallExpression(
-		node.body?.type === "BlockStatement" ? node.body.body ?? [] : [],
+		node.body?.type === "BlockStatement" ? node.body.body : [],
 	);
 	if (!callExpression || !isPassThroughWrapper(node, callExpression)) {
 		return;

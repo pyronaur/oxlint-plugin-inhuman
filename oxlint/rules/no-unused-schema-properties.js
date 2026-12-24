@@ -33,9 +33,8 @@ const SCHEMA_WRAPPERS = new Set([
 const TYPEBOX_BOUNDARIES = new Set(["Assert", "Decode", "Parse"]);
 
 function optionsFor(context) {
-	const options = context.options?.[0] ?? {};
 	return {
-		boundaryFunctions: new Set(options.boundary_functions ?? []),
+		boundaryFunctions: new Set(context.options[0]?.boundary_functions),
 	};
 }
 
